@@ -1,0 +1,64 @@
+name: Check and publish Switchfile
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prepare fonts and file readers
+        run: |
+          if ! test -f /usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf && ! test -f /usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf; then
+            sudo apt-get update -q
+            sudo apt-get install -y fonts-liberation2
+          fi
+          python -m pip install python-docx python-pptx openpyxl Pillow pymupdf
+      - name: Build site and offline package
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+      - name: Check browser downloads and reopen converted files
+        run: |
+          python tests/samples.py
+          CHROME_PATH="$(command -v google-chrome)" npm test
+          python tests/verify.py
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: dist
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

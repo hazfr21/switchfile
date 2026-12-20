@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Convert Word to PDF, extract PDF pages, change image formats and more. Files stay on your device.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' blob:; worker-src 'self' blob:; script-src 'self' blob: 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data: blob:; font-src data: blob: 'self'; base-uri 'none'; form-action 'none'">
+<title>Switchfile — File converter</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect fill='%23038567' rx='10' width='36' height='36'/%3E%3Cpath d='M6 13h22l-6-6m8 16H8l6 6' fill='none' stroke='white' stroke-width='3.6'/%3E%3C/svg%3E">
+<style>/*styles*/</style>
+</head>
+<body>
+<header><div class="bar wrap">
+  <a class="logo" href="#convert" aria-label="Switchfile home">
+    <svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true">
+      <rect width="40" height="40" rx="12" fill="#008669"/>
+      <path d="M7 16 11 11h12l-3-4h6l8 9H7Z" fill="#fff"/>
+      <path d="M33 24 29 29H17l3 4h-6l-8-9h27Z" fill="#b7ffce"/>
+    </svg>Switchfile</a>
+  <nav aria-label="Tools"><a id="convert-tab" href="#convert">Converter</a><a id="pdf-tab" href="#tools">PDF tools</a></nav>
+  <div class="navright"><button class="link" id="formats"><i data-icon="grid"></i>All formats</button>
+    <button id="theme" class="round" aria-label="Dark mode" title="Switch theme" aria-pressed="false"><i data-icon="moon"></i></button>
+  </div>
+</div></header>
+<main class="wrap">
+  <section id="intro">
+    <h1 id="heading">File converter</h1>
+    <p id="description">Convert documents, images, spreadsheets and audio in your browser.</p>
+  </section>
+  <div id="notice" role="alert" hidden></div>
+  <input id="pick" type="file" multiple hidden>
+  <section id="drop" aria-label="File picker">
+    <div class="ripples" aria-hidden="true"></div>
+    <svg id="art" aria-hidden="true" viewBox="0 0 268 126" fill="none">
+      <defs>
+        <linearGradient id="blue" x2=".25" y2="1"><stop stop-color="#88c6ff"/><stop offset="1" stop-color="#407fec"/></linearGradient>
+        <linearGradient id="paper" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f4f7f7"/></linearGradient>
+        <linearGradient id="orange" x2=".25" y2="1"><stop stop-color="#ffdf83"/><stop offset="1" stop-color="#ffa945"/></linearGradient>
+        <linearGradient id="red" x2=".18" y2="1"><stop stop-color="#ff7264"/><stop offset="1" stop-color="#ed4944"/></linearGradient>
+        <filter id="shadow" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#04483c" flood-opacity=".17"/></filter>
+      </defs>
+      <path d="M20 78C-6 54 39 41 95 62s119 37 145 7" stroke="#73b9a6" stroke-width="1.6" stroke-dasharray="4 5" stroke-linecap="round"/>
+      <g filter="url(#shadow)">
+        <g transform="rotate(-17 88 69)">
+          <rect x="53" y="27" width="68" height="83" rx="9" fill="url(#blue)" stroke="#387bdf"/>
+          <path d="M65 43h43m-43 8h36m-36 8h43m-43 34h25" stroke="#c6e6ff" stroke-width="3" stroke-linecap="round"/>
+          <rect x="44" y="58" width="41" height="36" rx="7" fill="#2157c7"/>
+          <path d="m51 67 5.5 18h4l4-12 4 12h4L78 67h-5l-3 12-3.7-12h-3.6L59 79l-3-12Z" fill="white"/>
+        </g>
+        <g transform="rotate(16 178 68)">
+          <rect x="146" y="27" width="70" height="82" rx="9" fill="url(#orange)" stroke="#e89e37"/>
+          <circle cx="196" cy="46" r="8" fill="#fff9d8"/>
+          <path d="m147 78 30-24 39 33v12q0 10-10 10h-50q-10 0-10-10Z" fill="#148b74"/>
+          <path d="m152 101 44-34 20 15v17q0 10-10 10h-53Z" fill="#65bf93"/>
+        </g>
+        <g transform="rotate(5 134 63)">
+          <path d="M106 12h44l23 23v68q0 10-10 10h-57q-10 0-10-10V22q0-10 10-10Z" fill="url(#paper)" stroke="#a2b6b2"/>
+          <path d="M150 12v15q0 9 9 9h14" fill="#dce9e6" stroke="#a2b6b2"/>
+          <path d="M109 35h25m-25 10h49m-49 10h43" stroke="#b8ceca" stroke-width="4" stroke-linecap="round"/>
+          <rect x="88" y="65" width="73" height="35" rx="7" fill="url(#red)" stroke="#e74a45"/>
+          <text x="124" y="89" text-anchor="middle" fill="white" font-size="21" font-weight="850" letter-spacing="1">PDF</text>
+        </g>
+      </g>
+      <path d="M44 11q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11M233 75q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10" fill="#009979"/>
+      <path d="M216 10q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7" fill="#e9a12d"/>
+      <path d="m234 65 10 1-4 9" stroke="#73b9a6" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <h2 id="drop-title">Drop files here</h2>
+    <button class="primary" id="choose"><i data-icon="plus"></i>Choose files</button>
+    <p id="hint">Up to 20 files · 100 MB per file</p>
+  </section>
+  <section id="jobs" hidden>
+    <div class="row"><h2 id="job-title">Your files</h2><button id="add" class="link"><i data-icon="plus"></i>Add files</button><button id="clear" class="round" title="Clear all" aria-label="Clear all files"><i data-icon="trash"></i></button></div>
+    <div id="queue"></div>
+    <div class="row bottom">
+      <span id="summary" role="status"></span>
+      <label id="setting" hidden></label>
+      <button class="primary" id="run" hidden></button>
+    </div>
+    <p id="job-status" role="status"></p>
+    <div id="result" hidden></div>
+  </section>
+  <div class="privacy"><i data-icon="lock"></i>Files stay on your device<span></span><i data-icon="zap"></i>No uploads or sign-up</div>
+  <section id="quick">
+    <div class="row"><h2 id="quick-title">Quick conversions</h2><button id="browse" class="link">All formats<i data-icon="arrow"></i></button></div>
+    <div id="tabs" role="group" aria-label="Filter conversion shortcuts"></div>
+    <div id="cards"></div>
+  </section>
+</main>
+<footer class="wrap"><span>Switchfile</span><button class="link" id="help">How it works</button>
+  <a id="offline" href="Switchfile.zip" download>Offline app<i data-icon="download"></i></a>
+  <a href="https://github.com/hazfr21/switchfile" rel="noopener" target="_blank">GitHub<i data-icon="external"></i></a>
+</footer>
+<dialog id="directory" aria-labelledby="directory-title">
+  <div class="row"><h2 id="directory-title">All formats</h2><button class="round close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <p>Choose an output below to convert and download in one step.</p>
+  <label class="search"><i data-icon="search"></i><input id="search" type="search" aria-label="Find formats" placeholder="Search for Word, PDF, MP3…"></label>
+  <div id="matrix"></div>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="row"><h2 id="guide-title">How it works</h2><button class="round close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <h3>Pick a shortcut or drop a file</h3>
+  <p>Quick conversions download automatically. Dropping files prepares results for review. Change a file’s output format to convert again. For multiple files, download a ZIP or save each result separately.</p>
+  <h3>On your device</h3>
+  <p>Switchfile loads its tools and fonts from this site. Your files are processed in this tab and never sent to a conversion service. Clear the list to release them. The only saved preference is your theme.</p>
+  <h3>Before you share</h3>
+  <p>Office and PDF layouts can shift. Check the result, especially complex tables, non-Latin scripts and custom fonts. Scanned PDFs have no OCR. Use an unprotected source file.</p>
+  <p>Data exports use the first worksheet and stored values. JSON needs an array of records or rows. Image conversion uses the first frame. Audio tools accept browser-decodable tracks up to 20 minutes, including audio from MP4 and WebM.</p>
+  <details><summary>Open-source notices</summary><pre id="licenses"></pre></details>
+</dialog>
+<!--assets-->
+<script>/*app*/</script>
+</body>
+</html>
