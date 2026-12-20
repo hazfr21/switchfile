@@ -91,6 +91,36 @@
   <a id="offline" href="Switchfile.zip" download>Offline app<i data-icon="download"></i></a>
   <a href="https://github.com/hazfr21/switchfile" rel="noopener" target="_blank">GitHub<i data-icon="external"></i></a>
 </footer>
+<dialog id="proof" aria-labelledby="proof-title">
+  <div class="row proof-top">
+    <div><h2 id="proof-title">PDF preview</h2><small id="proof-name"></small></div>
+    <button class="round close" aria-label="Close preview"><i data-icon="close"></i></button>
+  </div>
+  <div id="proof-body">
+    <section id="viewer" aria-label="Page preview">
+      <div class="proof-nav">
+        <button id="prev" aria-label="Previous page"><i data-icon="prev"></i></button>
+        <label>Page <input id="page-number" min="1" value="1" type="number" aria-label="Page number"> of <span id="pages">1</span></label>
+        <button id="next" aria-label="Next page"><i data-icon="next"></i></button>
+        <button id="zoom" aria-pressed="false" title="Zoom in" aria-label="Zoom in"><i data-icon="zoom"></i></button>
+      </div>
+      <div id="page-area" tabindex="0" aria-label="PDF page">
+        <div id="page-status" role="status"></div>
+        <div id="page-sheet"></div>
+      </div>
+    </section>
+    <div id="proof-options">
+      <div class="row"><h3>Layout</h3><button id="reset-layout" class="link">Reset</button></div>
+      <label><input type="checkbox" id="hideBorders"><span>Hide picture borders<small>Remove outlines added by Word. Lines within an image stay visible.</small></span></label>
+      <label><input type="checkbox" id="reduceGaps"><span>Reduce page gaps<small>Trim blank lines after page breaks and keep headings with their text.</small></span></label>
+      <label><input type="checkbox" id="evenSpaces"><span>Even word spacing<small>Align justified body text to the starting margin. Centered titles stay centered.</small></span></label>
+      <div class="proof-bottom">
+        <small>Changes apply to this PDF only.</small>
+        <button class="primary" id="proof-save"><i data-icon="download"></i>Download PDF</button>
+      </div>
+    </div>
+  </div>
+</dialog>
 <dialog id="directory" aria-labelledby="directory-title">
   <div class="row"><h2 id="directory-title">All formats</h2><button class="round close" aria-label="Close"><i data-icon="close"></i></button></div>
   <p>Choose an output below to convert and download in one step.</p>
@@ -103,6 +133,8 @@
   <p>Quick conversions download automatically. Dropping files prepares results for review. Change a file’s output format to convert again. For multiple files, download a ZIP or save each result separately.</p>
   <h3>On your device</h3>
   <p>Switchfile loads its tools and fonts from this site. Your files are processed in this tab and never sent to a conversion service. Clear the list to release them. The only saved preference is your theme.</p>
+  <h3>Word to PDF</h3>
+  <p>Choose Preview beside your result to check pages, remove picture borders, reduce page gaps or even out word spacing. Changes update the PDF in your list. Download again to save the updated copy.</p>
   <h3>Before you share</h3>
   <p>Office and PDF layouts can shift. Check the result, especially complex tables, non-Latin scripts and custom fonts. Scanned PDFs have no OCR. Use an unprotected source file.</p>
   <p>Data exports use the first worksheet and stored values. JSON needs an array of records or rows. Image conversion uses the first frame. Audio tools accept browser-decodable tracks up to 20 minutes, including audio from MP4 and WebM.</p>

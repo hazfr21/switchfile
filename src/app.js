@@ -1,7 +1,9 @@
 import {
   ArrowRight, ArrowUpRight, Moon, Sun, LockKeyhole, Zap, Plus, Search, X,
   Download, Grid2X2, Trash2, ArrowUp, ArrowDown, RotateCw, Files, Scissors, Copy, Images,
+  Eye, ChevronLeft, ChevronRight, ZoomIn, ZoomOut,
 } from "lucide";
+import {createPreview} from "./preview.js";
 import {archive, convert, ext, images, inputs, pdfTool, preparePDF, targets} from "./files.js";
 
 const $ = id => document.getElementById(id);
@@ -11,7 +13,8 @@ const el = (tag, cls, text) => {
   if (text) n.textContent = text;
   return n;
 };
-const icons = {arrow:ArrowRight,external:ArrowUpRight,moon:Moon,sun:Sun,lock:LockKeyhole,
+const icons = {preview:Eye,prev:ChevronLeft,next:ChevronRight,zoom:ZoomIn,unzoom:ZoomOut,
+  arrow:ArrowRight,external:ArrowUpRight,moon:Moon,sun:Sun,lock:LockKeyhole,
   zap:Zap,plus:Plus,search:Search,close:X,download:Download,grid:Grid2X2,trash:Trash2,
   up:ArrowUp,down:ArrowDown,rotate:RotateCw,merge:Files,split:Scissors,extract:Copy,photos:Images};
 function svg(tag,attrs) {
@@ -197,14 +200,23 @@ function download(output) {
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
 const saveButton=out=>makeButton("save","Download",()=>download(out),"download");
+const preview=createPreview({queue,download,icon});
 function status(job) {
   const out=job.out;
   job.detail.className=job.error?"error":job.progress?"busy":"";
   job.detail.textContent=job.error || job.progress || (out ? formatSize(job.file.size)+" → "+formatSize(out.file.size)+
     (out.name.endsWith(".zip")?" ZIP":"")+(out.note?" · "+out.note:"") : formatSize(job.file.size));
   job.command.replaceChildren();
-  if (out) job.command.append(saveButton(out));
+  if (out) {
+    if (job.to==="pdf" && ["doc","docx"].includes(ext(job.file))) {
+      const inspect=makeButton("preview","Preview",()=>preview.open(job),"preview");
+      inspect.disabled=busy;
+      job.command.append(inspect);
+    }
+    job.command.append(saveButton(out));
+  }
   else if (job.error && !action) job.command.append(makeButton("link","Retry",()=>queue(job),"rotate"));
+  preview.update(job);
 }
 function summary() {
   const ready=jobs.filter(j=>j.out).length;
@@ -270,6 +282,7 @@ function render() {
 }
 
 function clear() {
+  preview.close();
   current?.controller.abort();
   jobs=[]; busy=false; invalidate(); say(""); render();
 }
@@ -285,7 +298,7 @@ async function pump() {
   const report=message=>{if (rev===job.rev) {job.progress=message;status(job);}};
   report("Converting");
   try {
-    const output=await convert(job.file,job.to,context(controller,report));
+    const output=await convert(job.file,job.to,{...context(controller,report),layout:job.layout});
     if (!controller.signal.aborted && rev===job.rev) {
       job.out=output;
       if (job.auto) download(output);

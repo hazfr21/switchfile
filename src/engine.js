@@ -2,6 +2,7 @@ import { Ream } from "reamkit";
 import { PDFDocument, degrees } from "pdf-lib";
 import { zipSync, unzipSync, strToU8 } from "fflate";
 import { readSheet, serialize, table, word, workbook } from "./table.js";
+import { wordLayout } from "./word-layout.js";
 
 let fonts;
 async function loadFonts(archive) {
@@ -33,7 +34,7 @@ function checkPackage(input) {
   }});
 }
 
-async function convert({file, from, to, fontArchive}) {
+async function convert({file, from, to, fontArchive, layout}) {
   let input = await bytes(file);
   let note = "";
   if (["txt","md"].includes(from)) input = word(decode(input));
@@ -66,8 +67,11 @@ async function convert({file, from, to, fontArchive}) {
   progress("Creating " + to.toUpperCase());
   const options = to === "pdf" ? {fontProviders:[await loadFonts(fontArchive)],
     fontFetch: async () => { throw Error("Only bundled fonts are supported."); }} : {};
+  const wordPDF = to==="pdf" && (from==="docx" || from==="doc");
+  if (wordPDF) Object.assign(options,wordLayout(doc.flow,layout));
   const result = await doc.convertWithReport(to, options);
   if (result.losses.some(item => item.severity === "dropped")) note = "Some elements were omitted. Check the result.";
+  else if (wordPDF) note = Object.values(layout??{}).some(Boolean) ? "Layout adjusted" : "Word layout";
   else if (to === "pdf" || to === "docx") note = "Check fonts and layout before sharing.";
   return {data:result.bytes, note};
 }

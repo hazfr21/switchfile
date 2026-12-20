@@ -27,7 +27,21 @@ notices.push("MP3 encoding uses LAME (https://lame.sourceforge.io/) through the 
 for(const name of ["LGPL-3","GPL-3"]) notices.push(read("/usr/share/common-licenses/"+name));
 writeFileSync(out+"notices.txt",notices.join("\n\n"));
 const config={bundle:true,platform:"browser",target:"es2022",minify:true,legalComments:"inline",charset:"utf8"};
-await build({...config,entryPoints:["src/audio.js","src/engine.js"],outdir:out});
+// Ream 1.38 treats an empty <a:ln/> on a Word picture as a 0.75 pt black rule.
+// Catch that distinction at parse time. After parsing, an empty setting and an
+// explicit black frame are indistinguishable. Keep the workaround local to pictures.
+const wordPictures={
+  name:"word-picture-outlines",
+  setup(builder) {
+    builder.onLoad({filter:/\/reamkit\/dist\/esm\/word\/drawing-parser\.js$/},({path})=>{
+      const source=read(path);
+      const start="function pictureOutline(line) {";
+      if (source.split(start).length!==2) throw Error("Review the Word picture outline adapter for this Ream version.");
+      return {contents:source.replace(start,start+"\n  if (line && Object.keys(line).length === 0) return;")};
+    });
+  }
+};
+await build({...config,entryPoints:["src/audio.js","src/engine.js"],outdir:out,plugins:[wordPictures]});
 const app=(await build({...config,entryPoints:["src/app.js"],write:false})).outputFiles[0].text;
 for (const name of ["pdf","pdf.worker"]) copyFileSync("node_modules/pdfjs-dist/build/"+name+".min.mjs",out+name+".mjs");
 copyFileSync("node_modules/@breezystack/lamejs/dist/lamejs.js",out+"mp3.mjs");

@@ -138,11 +138,15 @@ export async function pdfTool(files,action,spec,context) {
   return result(name,action==="split"?"zip":"pdf",data);
 }
 
-async function renderPDF(file,to,context) {
+export async function loadPDF(file) {
   const {getDocument, GlobalWorkerOptions} = await import(asset("pdf.mjs"));
   GlobalWorkerOptions.workerSrc=asset("pdf.worker.mjs");
-  const task = getDocument({data:new Uint8Array(await file.arrayBuffer()),useSystemFonts:true,
+  return getDocument({data:new Uint8Array(await file.arrayBuffer()),useSystemFonts:true,
     useWasm:false,isEvalSupported:false,enableXfa:false});
+}
+
+async function renderPDF(file,to,context) {
+  const task = await loadPDF(file);
   const all=[];
   const name = stem(file);
   let size=0;
@@ -203,6 +207,7 @@ export async function convert(file,to,context) {
   }
   if (sounds.includes(from)) return audioFile(file,to,context);
   if (from==="pdf" && ["png","jpg","txt"].includes(to)) return renderPDF(file,to,context);
-  const {data,note}=await run({type:"convert",file,from,to,fontArchive:to==="pdf"?await preparePDF():null},context);
+  const {data,note}=await run({type:"convert",file,from,to,layout:context.layout,
+    fontArchive:to==="pdf"?await preparePDF():null},context);
   return result(stem(file),to,data,note);
 }

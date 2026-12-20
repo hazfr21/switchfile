@@ -87,3 +87,34 @@ with wave.open(str(out / "decoded.wav"), "rb") as wav:
     assert wav.getframerate() == 44100 and 43000 < wav.getnframes() < 48000
     assert max(wav.readframes(wav.getnframes())) > 0
 print("Verified PDF content, Office files, data, images, audio and archives.")
+
+
+def report_layout(filename, border, compact):
+    with fitz.open(out / filename) as doc:
+        assert len(doc) == 2
+        cover, body = doc[0], doc[1]
+        assert cover.get_images() and body.get_images()
+        assert not cover.get_drawings(), "Empty picture outline became a black frame"
+        assert bool(body.get_drawings()) == border, filename
+        if border:
+            assert all(abs(edge["width"] - 0.75) < 0.01 for edge in body.get_drawings())
+        title = cover.search_for("Annual Survey of Field Research Projects")[0]
+        assert abs(title.x0 + title.x1 - cover.rect.width) < 2
+        heading = body.search_for("Survey results")[0]
+        assert 70 < heading.y0 < 80 if compact else 128 < heading.y0 < 145
+        # The line immediately before a manual break must not span the column.
+        short = body.search_for("Short final line.")
+        assert len(short) == 1 and short[0].width < 100, short
+        runs = body.get_text("words")
+        assert all(69 < word[0] and word[2] <= body.rect.width - 69 for word in runs)
+        return [word[:5] for word in runs]
+
+
+original = report_layout("report.pdf", True, False)
+assert report_layout("reset.pdf", True, False) == original
+assert report_layout("unframed.pdf", False, False) == original
+compact = report_layout("compact.pdf", True, True)
+adjusted = report_layout("adjusted.pdf", False, True)
+assert [w[4] for w in adjusted] == [w[4] for w in original]
+assert any(abs(a[0] - b[0]) > 1 for a, b in zip(compact, adjusted))
+print("Verified Word picture frames, manual breaks, margins, word spacing and reset.")

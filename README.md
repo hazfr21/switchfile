@@ -13,6 +13,16 @@ A file converter that runs in your browser. Pick **Word to PDF**, choose a docum
 - **PDF tools** — Merge in the order you choose, split a PDF into separate files, extract page ranges, rotate pages, or turn several images into a PDF.
 - **Offline** — Extract `Switchfile.zip` once, then open `Switchfile.html` in a recent desktop browser. The file includes the conversion engines and fonts.
 
+## Checking a Word report
+
+Select **Choose files** and open a DOC or DOCX document. **Preview** lets you check the generated PDF page by page, jump to a page number, or zoom in. Word conversions use Word-style line wrapping, keep manually ended lines from stretching, and ignore empty picture outlines.
+
+- **Hide picture borders** removes frames added by Word, including intentional ones. Lines inside the image itself remain.
+- **Reduce page gaps** trims plain blank paragraphs immediately after hard page breaks and keeps styled headings with the following text.
+- **Even word spacing** aligns justified body paragraphs to the starting margin. Centered titles retain their alignment.
+
+The preview and the file in the queue update together. **Reset** restores the initial conversion. Download the revised copy when ready. These adjustments apply only to the current result and leave the original document untouched.
+
 ## Format guide
 
 | Input | Available conversions |
